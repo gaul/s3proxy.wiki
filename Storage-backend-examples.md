@@ -126,7 +126,7 @@ s3proxy.authorization=aws-v2-or-v4
 s3proxy.identity=local-identity
 s3proxy.credential=local-credential
 jclouds.provider=rackspace-cloudfiles-us
-jclouds.identity=xxxxxxxxxxxxx
+jclouds.identity=xxxxxxxxxxxxxx
 jclouds.credential=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 jclouds.region=HKG
 ```
