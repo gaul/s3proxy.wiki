@@ -1,3 +1,23 @@
+### AWS S3 SDK
+
+This backend uses the AWS SDK to connect to S3-compatible services. It is the recommended provider for AWS S3 and other S3-compatible backends.
+
+```
+s3proxy.endpoint=http://0.0.0.0:8080 (host:port s3proxy is available at)
+s3proxy.authorization=aws-v2-or-v4
+# identity and credential correspond to AWS_ACCESS_KEY_ID & AWS_SECRET_ACCESS_KEY that you use to authenticate to s3proxy
+s3proxy.identity=local-identity
+s3proxy.credential=local-credential
+jclouds.provider=aws-s3-sdk
+# change to any s3 compatible storage
+jclouds.endpoint=https://s3.us-east-1.amazonaws.com 
+aws-s3-sdk.region=us-east-1
+# change to emulated if you need the feature and your backend doesn't support it
+aws-s3-sdk.conditional-writes=native 
+```
+
+For authentication, you can set static credentials via `jclouds.identity` and `jclouds.credential`. If omitted, the AWS SDK's [default credentials provider chain](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials-chain.html) is used, which automatically discovers credentials from environment variables, [IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html), EC2/ECS instance metadata, etc.
+
 ### AWS S3 - Managed Identity
 
 S3Proxy supports [IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html). By setting the environment variables `AWS_ROLE_ARN` and `AWS_WEB_IDENTITY_TOKEN_FILE`, S3Proxy will automatically use these to assume the role with web identity as the credential provider.
