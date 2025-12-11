@@ -1,4 +1,4 @@
-### AWS S3 SDK
+### AWS S3 SDK (NOT RELEASED YET)
 
 This backend uses the AWS SDK to connect to S3-compatible services. It is the recommended provider for AWS S3 and other S3-compatible backends.
 
