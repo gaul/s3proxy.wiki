@@ -57,7 +57,7 @@ If both the `jclouds.identity` and `jclouds.credential` options are empty string
 
 ```
 s3proxy.endpoint=http://0.0.0.0:8080
-s3proxy.authorization=aws-v2-or-v4
+s3proxy.authorization=none
 s3proxy.identity=local-identity
 s3proxy.credential=local-credential
 jclouds.provider=azureblob-sdk
