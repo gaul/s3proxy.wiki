@@ -1,6 +1,5 @@
 This page lists applications known to have compatibility with S3Proxy and any configuration needed to use them.  Usually one must explicitly set the endpoint, disable bucket-in-hostname, and use AWS signature v2.
 
-
 ### [AWS CLI](http://aws.amazon.com/cli/)
 
 ```
