@@ -23,8 +23,8 @@ builder.Services.AddSingleton<IAmazonS3>(_ =>
 {
     var s3Config = new AmazonS3Config
     {
-        ServiceURL = storageOptions.ServiceUrl,
-        ForcePathStyle = storageOptions.ForcePathStyle,
+        ServiceURL = "http://localhost:8080",
+        ForcePathStyle = true,
         UseHttp = storageOptions.ServiceUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
     };
     return new AmazonS3Client(new AnonymousAWSCredentials(), s3Config);
