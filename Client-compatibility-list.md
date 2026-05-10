@@ -2,7 +2,7 @@ This page lists applications known to have compatibility with S3Proxy and any co
 
 ### [AWS CLI](http://aws.amazon.com/cli/)
 
-```
+```bash
 $ aws configure
 AWS Access Key ID [****]: local-identity
 AWS Secret Access Key [****]: local-credential
@@ -10,6 +10,23 @@ Default region name [None]:
 Default output format [None]:
 
 $ aws s3 ls --endpoint-url http://127.0.0.1:8080
+```
+
+### [AWS SDK for .NET](https://docs.aws.amazon.com/sdk-for-net/) with [AWSSDK.Extensions.NETCore.Setup](https://docs.aws.amazon.com/sdk-for-net/v4/developer-guide/net-dg-config-netcore.html)
+
+For use within dependency injection systems.
+
+```csharp
+builder.Services.AddSingleton<IAmazonS3>(_ =>
+{
+    var s3Config = new AmazonS3Config
+    {
+        ServiceURL = storageOptions.ServiceUrl,
+        ForcePathStyle = storageOptions.ForcePathStyle,
+        UseHttp = storageOptions.ServiceUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+    };
+    return new AmazonS3Client(new AnonymousAWSCredentials(), s3Config);
+});
 ```
 
 ### [AWS SDK for Java](http://aws.amazon.com/sdk-for-java/)
