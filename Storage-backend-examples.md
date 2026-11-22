@@ -7,7 +7,7 @@ s3proxy.identity=local-identity
 s3proxy.credential=local-credential
 ```
 
-`s3proxy.identity` and `s3proxy.credential` are what clients sign with; they are unrelated to the backend's `jclouds.identity` and `jclouds.credential`. See [Authentication](https://github.com/gaul/s3proxy#authentication) in the README. The examples below show only the backend lines.
+`s3proxy.identity` and `s3proxy.credential` are what clients sign with; they are unrelated to the backend's `jclouds.identity` and `jclouds.credential`. The examples below show only the backend lines.
 
 The supported values of `jclouds.provider` are `aws-s3`, `azureblob`, `filesystem`, `google-cloud-storage`, `openstack-swift`, `sftp` and `transient`. Names from earlier releases (`aws-s3-sdk`, `s3`, `azureblob-sdk`, `google-cloud-storage-sdk`, `openstack-swift-sdk`, `filesystem-nio2`, `transient-nio2`) are still accepted as aliases. Backends that S3Proxy 2.x reached through jclouds, such as Backblaze B2 and Rackspace Cloud Files, are no longer available.
 

@@ -1,4 +1,4 @@
-Welcome to the S3Proxy wiki. The [README](https://github.com/gaul/s3proxy#readme) is the place to start: it covers installation, [authentication](https://github.com/gaul/s3proxy#authentication), [backend credentials](https://github.com/gaul/s3proxy#backend-credentials) and each backend's [limitations](https://github.com/gaul/s3proxy#limitations).
+Welcome to the S3Proxy wiki. The [README](https://github.com/gaul/s3proxy#readme) is the place to start: it covers [installation and configuration](https://github.com/gaul/s3proxy#usage-without-docker), [backend credentials](https://github.com/gaul/s3proxy#backend-credentials) and each backend's [limitations](https://github.com/gaul/s3proxy#limitations).
 
 ## Configuration
 

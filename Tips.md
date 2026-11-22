@@ -8,7 +8,7 @@ s3proxy.identity=<access-key>
 s3proxy.credential=<secret-key>
 ```
 
-The README's [Authentication](https://github.com/gaul/s3proxy#authentication) section explains each setting.  Authentication misconfiguration can cause spurious client failures.  Ensure that you have NTP enabled on all machines: S3Proxy refuses a request whose date is more than 15 minutes from its own clock.  If all else fails you can disable s3proxy authentication via:
+`s3proxy.authorization` accepts `aws-v4`, `aws-v2`, `aws-v2-or-v4` or `none`.  The identity and credential are S3Proxy's own access key and secret key, which clients sign with; they are unrelated to the backend's `jclouds.identity` and `jclouds.credential`.  Authentication misconfiguration can cause spurious client failures.  Ensure that you have NTP enabled on all machines: S3Proxy refuses a request whose date is more than 15 minutes from its own clock.  If all else fails you can disable s3proxy authentication via:
 
 ```
 s3proxy.authorization=none
