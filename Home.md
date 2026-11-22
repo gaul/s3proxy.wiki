@@ -4,6 +4,7 @@ Welcome to the S3Proxy wiki. The [README](https://github.com/gaul/s3proxy#readme
 
 * [Storage backend examples](Storage-backend-examples)
 * [Storage backend compatibility](Storage-backend-compatibility)
+* [Azure authentication](Azure-authentication)
 * [SSL support](SSL-support)
 * [Metrics](Metrics)
 * [SFTP backend](https://github.com/gaul/s3proxy/blob/master/docs/SFTP.md)
