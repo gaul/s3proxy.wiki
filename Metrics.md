@@ -24,7 +24,17 @@ The Docker image reads `S3PROXY_METRICS_ENABLED`, `S3PROXY_METRICS_PORT` and `S3
 
 ## What is exported
 
-One histogram, `http_server_request_duration_seconds`, records every request. Its count and sum give request rates and mean latency, and its buckets give percentiles. The labels are:
+Three histograms record every request:
+
+| metric | records |
+| --- | --- |
+| `http_server_request_duration_seconds` | how long the request took |
+| `http_server_request_body_size_bytes` | the bytes of request body received |
+| `http_server_response_body_size_bytes` | the bytes of response body sent |
+
+The duration's count and sum give request rates and mean latency, and its buckets give percentiles. The sums of the two size histograms are the bytes received and sent, so the data served to clients is the response sum for `GetObject`. The size histograms are on master and will ship in the release after 4.2.0.
+
+All three carry the same labels:
 
 | label | example |
 | --- | --- |
