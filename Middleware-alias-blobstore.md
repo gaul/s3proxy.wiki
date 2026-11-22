@@ -5,4 +5,4 @@ s3proxy.alias-blobstore.content=backend-data
 
 In the above example, requests for the bucket `content` are redirected to `backend-data`. This does not preclude using the name `backend-data`, however, when listing buckets `backend-data` bucket is replaced with `content` in the listing.
 
-S3Proxy does not allow mapping multiple aliases to the same backend bucket. Future work could expand this middleware to include a prefix, allowing a subset of a bucket to appear as a bucket to the S3Proxy clients.
+S3Proxy does not allow mapping multiple aliases to the same backend bucket. To make a subset of a bucket appear as a bucket, combine an alias with the [prefix middleware](Middleware-prefix-blobstore). Object versioning is not available on a backend wrapped by this middleware.

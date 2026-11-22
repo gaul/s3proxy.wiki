@@ -1,4 +1,4 @@
-S3Proxy can simulate latency and read/write speeds by sleeping and throttling streams, which can be helpful for performance testing.  Simulated latency (in ms) is supported for all operations.  Simulated speed (in kb/s) is only supported for put blob, get blob, upload multipart part, and stream blob.  The simulated latency and speeds can be specified across all operations or for just one:
+S3Proxy can simulate latency and read/write speeds by sleeping and throttling streams, which can be helpful for performance testing.  Simulated latency (in ms) is supported for all operations.  Simulated speed (in kb/s) is only supported for put blob, get blob, and upload multipart part.  The simulated latency and speeds can be specified across all operations or for just one:
 
 ```
 s3proxy.latency-blobstore.*.latency=1000 # use 1000ms latency for all operations
@@ -15,9 +15,6 @@ All operation names:
 * list (list blobs in a container)
 * clear-container
 * delete-container
-* directory-exists
-* create-directory
-* delete-directory
 * blob-exists
 * put (put blob)
 * copy (copy blob)
@@ -25,10 +22,7 @@ All operation names:
 * get (get blob)
 * remove (remove blob)
 * blob-access (get or set blob access)
-* count (count blobs in a container)
 * multipart-message (initiate, abort, or complete multipart upload)
 * upload-part
 * list-multipart
 * multipart-param (get minimum, maximum multipart part size, or maximum number of parts)
-* download (download blob)
-* stream (stream blob)

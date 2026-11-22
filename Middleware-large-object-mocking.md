@@ -2,7 +2,7 @@ S3Proxy can mock large objects for testing purposes. During single or multi-part
 
 ```
 s3proxy.endpoint=http://localhost:8081
-s3proxy.authorization=aws-v2
+s3proxy.authorization=aws-v4
 s3proxy.identity=local-identity
 s3proxy.credential=local-credential
 s3proxy.null-blobstore=true

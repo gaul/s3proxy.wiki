@@ -8,7 +8,7 @@ s3proxy.identity=<access-key>
 s3proxy.credential=<secret-key>
 ```
 
-Authentication misconfiguration can cause spurious client failures.  Ensure that you have NTP enabled on all machines.  If all else fails you can disable s3proxy authentication via:
+The README's [Authentication](https://github.com/gaul/s3proxy#authentication) section explains each setting.  Authentication misconfiguration can cause spurious client failures.  Ensure that you have NTP enabled on all machines: S3Proxy refuses a request whose date is more than 15 minutes from its own clock.  If all else fails you can disable s3proxy authentication via:
 
 ```
 s3proxy.authorization=none
@@ -28,17 +28,13 @@ You can use `curl` to debug s3proxy when authentication is disabled (see above):
 Debug logging reveals more information about requests:
 
 ```
-java -DLOG_LEVEL=debug -jar s3proxy.jar
+java -DLOG_LEVEL=debug -jar s3proxy --properties s3proxy.conf
 ```
 
 Trace logging shows the client requests and server responses:
 
 ```
-java -DLOG_LEVEL=trace -jar s3proxy.jar
+java -DLOG_LEVEL=trace -jar s3proxy --properties s3proxy.conf
 ```
 
-Emit storage backend requests and responses:
-
-```
-java -DLOG_LEVEL=trace -Djclouds.wire=debug -jar s3proxy.jar
-```
+Trace logs include request headers, so treat them as sensitive. Jetty's own logging has a separate level, `-DJETTY_LOG_LEVEL=debug`. The Docker image reads the level from the `LOG_LEVEL` environment variable.

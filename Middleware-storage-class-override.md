@@ -6,7 +6,7 @@ Create the s3proxy.properties file
 ```
 s3proxy.storage-class-blobstore=STANDARD_IA
 s3proxy.endpoint=http://127.0.0.1:8080
-s3proxy.authorization=aws-v2-or-v4
+s3proxy.authorization=aws-v4
 s3proxy.identity=local-identity
 s3proxy.credential=local-credential
 jclouds.provider=aws-s3
@@ -43,6 +43,6 @@ The output
 
 Shows that the object has been created to the target storage class. 
 
-The possible value for s3proxy.storage-class-blobstore is STANDARD, STANDARD_IA, GLACIER and DEEP_ARCHIVE.
+`s3proxy.storage-class-blobstore` takes the name of any S3 storage class, such as `STANDARD`, `STANDARD_IA`, `INTELLIGENT_TIERING`, `GLACIER` or `DEEP_ARCHIVE`. A name that is not a storage class falls back to `STANDARD`.
 
 

@@ -1,236 +1,153 @@
-### AWS S3 SDK (NOT RELEASED YET)
-
-This backend uses the AWS SDK to connect to S3-compatible services. It is the recommended provider for AWS S3 and other S3-compatible backends.
+Each example is a complete properties file. The `s3proxy.*` lines at the top configure S3Proxy itself and are the same for every backend:
 
 ```
-s3proxy.endpoint=http://0.0.0.0:8080 (host:port s3proxy is available at)
-s3proxy.authorization=aws-v2-or-v4
-# identity and credential correspond to AWS_ACCESS_KEY_ID & AWS_SECRET_ACCESS_KEY that you use to authenticate to s3proxy
+s3proxy.endpoint=http://127.0.0.1:8080
+s3proxy.authorization=aws-v4
 s3proxy.identity=local-identity
 s3proxy.credential=local-credential
-jclouds.provider=aws-s3-sdk
-# change to any s3 compatible storage
-jclouds.endpoint=https://s3.us-east-1.amazonaws.com 
-aws-s3-sdk.region=us-east-1
-# change to emulated if you need the feature and your backend doesn't support it
-aws-s3-sdk.conditional-writes=native 
 ```
 
-For authentication, you can set static credentials via `jclouds.identity` and `jclouds.credential`. If omitted, the AWS SDK's [default credentials provider chain](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials-chain.html) is used, which automatically discovers credentials from environment variables, [IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html), EC2/ECS instance metadata, etc.
+`s3proxy.identity` and `s3proxy.credential` are what clients sign with; they are unrelated to the backend's `jclouds.identity` and `jclouds.credential`. See [Authentication](https://github.com/gaul/s3proxy#authentication) in the README. The examples below show only the backend lines.
 
-### AWS S3 - Managed Identity
+The supported values of `jclouds.provider` are `aws-s3`, `azureblob`, `filesystem`, `google-cloud-storage`, `openstack-swift`, `sftp` and `transient`. Names from earlier releases (`aws-s3-sdk`, `s3`, `azureblob-sdk`, `google-cloud-storage-sdk`, `openstack-swift-sdk`, `filesystem-nio2`, `transient-nio2`) are still accepted as aliases. Backends that S3Proxy 2.x reached through jclouds, such as Backblaze B2 and Rackspace Cloud Files, are no longer available.
 
-S3Proxy supports [IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html). By setting the environment variables `AWS_ROLE_ARN` and `AWS_WEB_IDENTITY_TOKEN_FILE`, S3Proxy will automatically use these to assume the role with web identity as the credential provider.
+The README describes [backend credentials](https://github.com/gaul/s3proxy#backend-credentials), including session tokens and rotation, and [what each backend cannot do](https://github.com/gaul/s3proxy#limitations).
+
+### Amazon S3
 
 ```
-s3proxy.endpoint=http://0.0.0.0:8080
-s3proxy.authorization=aws-v2-or-v4
-s3proxy.identity=local-identity
-s3proxy.credential=local-credential
 jclouds.provider=aws-s3
-jclouds.endpoint=https://s3.xxx.amazonaws.com
-jclouds.identity=
-jclouds.credential=
+jclouds.region=us-east-1
+jclouds.identity=AKIAIOSFODNN7EXAMPLE
+jclouds.credential=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
 ```
 
-### Azure Blob - Key
+`jclouds.region` defaults to `us-east-1`. Temporary credentials add `jclouds.session-token`. Leave `jclouds.identity` and `jclouds.credential` out to use the AWS SDK's default credentials chain: environment, profile, container and instance role.
 
-This backend uses jclouds and only supports static key authorization.
+### S3-compatible services
 
-```
-s3proxy.endpoint=http://0.0.0.0:8080
-s3proxy.authorization=aws-v2-or-v4
-s3proxy.identity=local-identity
-s3proxy.credential=local-credential
-jclouds.azureblob.auth=azureKey
-jclouds.provider=azureblob
-jclouds.identity=xxx
-jclouds.credential=yyyyyyyyyyyyy
-jclouds.endpoint=https://xxx.blob.core.windows.net
-```
-
-### Azure Blob SDK - Managed Identity
-
-This backend provides similar functionality as the `azureblob` backend but is implemented using the [Microsoft SDK](https://learn.microsoft.com/en-us/java/api/overview/azure/storage?view=azure-java-stable). It supports multiple authentication options, including managed identities.
-
-If both the `jclouds.identity` and `jclouds.credential` options are empty strings, the [DefaultAzureCredential](https://learn.microsoft.com/en-us/java/api/com.azure.identity.defaultazurecredential?view=azure-java-stable) is used for authentication. Setting these options will disable the attempt to authenticate with managed identities and will authenticate using a static key instead.
+Any service that speaks the S3 API uses the same provider with `jclouds.endpoint` naming the service, never a bucket:
 
 ```
-s3proxy.endpoint=http://0.0.0.0:8080
-s3proxy.authorization=none
-s3proxy.identity=local-identity
-s3proxy.credential=local-credential
-jclouds.provider=azureblob-sdk
-jclouds.endpoint=https://xxx.blob.core.windows.net
-jclouds.identity=
-jclouds.credential=
-```
-
-### Backblaze B2
-
-```
-s3proxy.endpoint=http://127.0.0.1:8081
-s3proxy.authorization=aws-v2-or-v4
-s3proxy.identity=local-identity
-s3proxy.credential=local-credential
-jclouds.provider=b2
-jclouds.identity=xxxxxxxxxxxx
-jclouds.credential=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-```
-
-### Google Cloud Storage (file-based)
-
-```
-s3proxy.endpoint=http://127.0.0.1:8080
-s3proxy.authorization=aws-v2-or-v4
-s3proxy.identity=local-identity
-s3proxy.credential=local-credential
-jclouds.provider=google-cloud-storage
-jclouds.identity=999999999999-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@developer.gserviceaccount.com
-jclouds.credential=/path/to/credentials.key
-```
-
-Where `/path/to/credentials.key` contains:
-
-```
------BEGIN RSA PRIVATE KEY-----
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
------END RSA PRIVATE KEY-----
-```
-
-### Google Cloud Storage (inline)
-
-```
-s3proxy.endpoint=http://127.0.0.1:8080
-s3proxy.authorization=aws-v2-or-v4
-s3proxy.identity=local-identity
-s3proxy.credential=local-credential
-jclouds.provider=google-cloud-storage
-jclouds.identity=999999999999-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@developer.gserviceaccount.com
-jclouds.credential=jclouds.credential=-----BEGIN RSA PRIVATE KEY-----\n\
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\
-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\
------END RSA PRIVATE KEY-----
-```
-
-### Rackspace Cloud Files
-
-An example using a user-specified region:
-
-```
-s3proxy.endpoint=http://127.0.0.1:8080
-s3proxy.authorization=aws-v2-or-v4
-s3proxy.identity=local-identity
-s3proxy.credential=local-credential
-jclouds.provider=rackspace-cloudfiles-us
-jclouds.identity=xxxxxxxxxxxxxx
-jclouds.credential=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-jclouds.region=HKG
-```
-
-### S3-compatible (DreamObjects, etc.)
-
-```
-s3proxy.endpoint=http://127.0.0.1:8080
-s3proxy.authorization=aws-v2-or-v4
-s3proxy.identity=local-identity
-s3proxy.credential=local-credential
-jclouds.provider=s3
+jclouds.provider=aws-s3
+jclouds.endpoint=https://objects.example.com
+jclouds.region=us-east-1
 jclouds.identity=xxxxxxxxxxxxxxxxxxxx
 jclouds.credential=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-jclouds.endpoint=https://objects.dreamhost.com
 ```
 
-When pointing jclouds to a generic S3 API (`jclouds.provider=s3`), jclouds uses [AWSSIGV2](https://docs.aws.amazon.com/AmazonS3/latest/API/Appendix-Sigv2.html) authentication by default. AWSSIGV2 is deprecated and may not be supported by S3 providers like Cloudflare R2 (e.g. https://github.com/gaul/s3proxy/issues/783). 
+Three settings adapt to services that differ from AWS:
 
-You may override the the jclouds default to make it use AWSSIGV4 by setting `jclouds.s3.signer-version=4` (https://issues.apache.org/jira/browse/JCLOUDS-1594). However, this may not work for PUT requests for certain S3 providers (e.g. https://github.com/gaul/s3proxy/issues/783).
+* `s3proxy.aws-s3.conditional-writes` is `native` by default; set it to `emulated` when the service does not implement conditional PUT.
+* `s3proxy.aws-s3.chunked-encoding-enabled` is `true` by default; set it to `false` when the service rejects chunked (`aws-chunked`) uploads.
+* `s3proxy.aws-s3.strip-etag-quotes` is `false` by default; set it to `true` for a service that compares ETag conditions against unquoted ETags, a [Ceph Reef bug](https://tracker.ceph.com/issues/68712).
 
-### Swift (non-Keystone)
+### Azure Blob Storage: account key
 
-outdated?!
 ```
-s3proxy.endpoint=http://127.0.0.1:8080
-s3proxy.authorization=aws-v2-or-v4
-s3proxy.identity=local-identity
-s3proxy.credential=local-credential
-jclouds.provider=swift
-jclouds.endpoint=http://IP-OF-SWIFT:PORT/auth/v1.0
-jclouds.api=swift
+jclouds.provider=azureblob
+jclouds.identity=ACCOUNT
+jclouds.credential=ACCOUNT_KEY
+```
+
+`jclouds.endpoint` defaults to `https://ACCOUNT.blob.core.windows.net`; set it for a sovereign cloud or an emulator.
+
+### Azure Blob Storage: shared access signature
+
+```
+jclouds.provider=azureblob
+jclouds.endpoint=https://ACCOUNT.blob.core.windows.net
+jclouds.session-token=sv=...&sig=...
+```
+
+### Azure Blob Storage: managed identity
+
+With no credentials at all, S3Proxy uses [DefaultAzureCredential](https://learn.microsoft.com/en-us/java/api/com.azure.identity.defaultazurecredential), which reads the environment, the workload identity token file, managed identity and the developer tools:
+
+```
+jclouds.provider=azureblob
+jclouds.endpoint=https://ACCOUNT.blob.core.windows.net
+jclouds.identity=
+jclouds.credential=
+```
+
+`s3proxy.azureblob.auth` names the mode outright (`key`, `sas`, `bearer` or `default`) instead of leaving it to be inferred; `bearer` presents `jclouds.session-token` as a Microsoft Entra access token. Two more settings:
+
+* `s3proxy.azureblob.etag` is `opaque` by default and `native` to pass Azure's own ETags through.
+* `s3proxy.azureblob.versioning=true` asserts that the storage account has blob versioning on, so that S3 versioning requests are honored.
+
+### Google Cloud Storage
+
+`jclouds.identity` is the project ID and `jclouds.credential` is the contents of a service account's JSON key:
+
+```
+jclouds.provider=google-cloud-storage
+jclouds.identity=my-project
+jclouds.credential={"type": "service_account", "project_id": "my-project", ...}
+```
+
+A properties file continues a long value onto the next line with a trailing backslash. With the Docker image it is simpler to mount the key and set `JCLOUDS_CREDENTIAL_FILE` to its path.
+
+Leave `jclouds.credential` empty to use [application default credentials](https://cloud.google.com/docs/authentication/application-default-credentials). An OAuth access token obtained elsewhere goes in `jclouds.session-token`.
+
+`s3proxy.google-cloud-storage.etag` is `md5` by default, reporting the MD5 of an object as its ETag.
+
+### OpenStack Swift: Keystone v3
+
+```
+jclouds.provider=openstack-swift
+jclouds.endpoint=https://keystone.example.com:5000/v3
+jclouds.identity=user1
+jclouds.credential=password
+openstack-swift-sdk.project-name=project1
+openstack-swift-sdk.user-domain-name=Default
+openstack-swift-sdk.project-domain-name=Default
+openstack-swift-sdk.region=RegionOne
+```
+
+The project name is required; both domains default to `Default`, and the region may be left out. Keystone v2 and application credentials are not supported.
+
+### OpenStack Swift: tempauth
+
+An endpoint whose path ends in `/auth/v1.0` selects Swift's own tempauth:
+
+```
+jclouds.provider=openstack-swift
+jclouds.endpoint=http://swift.example.com:8080/auth/v1.0
 jclouds.identity=test:tester
 jclouds.credential=testing
 ```
 
-### Swift (Keystone v2.0)
-
-All $OS_ variables can be retrieved from your tenant specific openrc.sh file.
+### SFTP
 
 ```
-s3proxy.endpoint=http://127.0.0.1:8080
-s3proxy.authorization=aws-v2-or-v4
-s3proxy.identity=local-identity
-s3proxy.credential=local-credential
-jclouds.provider=openstack-swift
-jclouds.endpoint=$OS_AUTH_URL (e.g. https://keystone.example.com/v2.0/)
-jclouds.region=$OS_REGION_NAME (e.g. paris1)
-jclouds.identity=$OS_TENANT_NAME:$OS_USERNAME (e.g. production:user1)
-jclouds.credential=$OS_PASSWORD (e.g. password)
+jclouds.provider=sftp
+jclouds.endpoint=sftp://sftp.example.com:22/
+jclouds.identity=sftp-user
+jclouds.credential=sftp-password
+s3proxy.sftp.basedir=/s3proxy
+s3proxy.sftp.host-key=SHA256:...
 ```
 
-### Swift (Keystone v3.0)
+The backend is experimental and requires the server's host-key fingerprint. See [SFTP.md](https://github.com/gaul/s3proxy/blob/master/docs/SFTP.md).
 
-All $OS_ variables can be retrieved from your project specific openrc.sh file.
-
-```
-s3proxy.endpoint=http://127.0.0.1:8080
-s3proxy.authorization=aws-v2-or-v4
-s3proxy.identity=local-identity
-s3proxy.credential=local-credential
-jclouds.provider=openstack-swift
-jclouds.endpoint=$OS_AUTH_URL (e.g. https://keystone.example.com/v3/)
-jclouds.regions=$OS_REGION_NAME (e.g. paris1)
-jclouds.region=$OS_REGION_NAME (e.g. paris1)
-jclouds.identity=$OS_USER_DOMAIN_NAME:$OS_USERNAME (e.g. domain1:user1)
-jclouds.keystone.version=3
-jclouds.keystone.scope=project:$OS_PROJECT_NAME (e.g. project:project1)
-jclouds.keystone.project_domain_name=$OS_PROJECT_DOMAIN_NAME (e.g. domain2 - only needed if user and project domains differ)
-jclouds.credential=$OS_PASSWORD (e.g. password)
-```
-
-### SoftLayer
-
-An example using SoftLayer in the Dallas geo which uses Keystone.
+### Local filesystem
 
 ```
-s3proxy.endpoint=http://localhost:8080
-s3proxy.authorization=aws-v2-or-v4
-s3proxy.identity=local-identity
-s3proxy.credential=local-credential
-jclouds.provider=openstack-swift
-jclouds.endpoint=https://dal05.objectstorage.softlayer.net/auth/v1.0
-jclouds.identity=test:tester
-jclouds.credential=testing
-jclouds.keystone.credential-type=tempAuthCredentials
+jclouds.provider=filesystem
+jclouds.filesystem.basedir=/var/lib/s3proxy
 ```
+
+The directory must exist. Each bucket is a directory beneath it.
+
+### In memory
+
+```
+jclouds.provider=transient
+```
+
+Everything is lost when S3Proxy stops, which suits tests.
+
+### Several backends at once
+
+Give `--properties` once per backend and assign buckets to each with the [bucket locator](Middleware-bucket-locator).

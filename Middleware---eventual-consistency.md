@@ -2,7 +2,7 @@ S3Proxy can model [eventually consistent](https://github.com/andrewgaul/are-we-c
 
 ```
 s3proxy.endpoint=http://localhost:8081
-s3proxy.authorization=aws-v2
+s3proxy.authorization=aws-v4
 s3proxy.identity=local-identity
 s3proxy.credential=local-credential
 s3proxy.eventual-consistency=true

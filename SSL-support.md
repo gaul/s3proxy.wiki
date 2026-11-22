@@ -1,6 +1,6 @@
 S3Proxy has SSL support working both with Docker or without Docker. 
 
-You first need to [configure a keystore](http://wiki.eclipse.org/Jetty/Howto/Configure_SSL#Generating_Keys_and_Certificates_with_JDK_keytool) holding your certificates and pass it to S3Proxy.
+You first need to create a keystore holding your certificates with the JDK's [keytool](https://docs.oracle.com/en/java/javase/17/docs/specs/man/keytool.html) and pass it to S3Proxy.
 
 ## Create a keystore
 
@@ -17,7 +17,7 @@ store. If the application is written in Java, you can do:
 
 ```
 $ keytool -exportcert -keystore keystore.jks -alias aws -rfc > aws.crt
-$ keytool -keystore $JAVA_HOME/jre/lib/security/cacerts -import -alias aws -file aws.crt -trustcacerts
+$ keytool -keystore $JAVA_HOME/lib/security/cacerts -import -alias aws -file aws.crt -trustcacerts
 ```
 
 ## SSL without Docker
@@ -84,7 +84,7 @@ spec:
     spec:
       containers:
         - name: s3proxy
-          image: gaul/s3proxy
+          image: docker.io/andrewgaul/s3proxy:latest
           ports:
             - name: https
               containerPort: 443
